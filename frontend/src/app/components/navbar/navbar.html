@@ -1,0 +1,35 @@
+<nav class="navbar navbar-expand-lg navbar-dark border-bottom border-secondary sticky-top" style="background-color: #0b0e14;">
+  <div class="container">
+    <a class="navbar-brand fw-bold d-flex align-items-center gap-2 text-warning" routerLink="/browse">
+      <i class="bi bi-film fs-4"></i>
+      <span>MOVIE VAULT</span>
+    </a>
+
+    <button
+      class="navbar-toggler"
+      type="button"
+      data-bs-toggle="collapse"
+      data-bs-target="#vaultNav"
+      aria-controls="vaultNav"
+      aria-expanded="false"
+      aria-label="Toggle navigation"
+    >
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="vaultNav">
+      <ul class="navbar-nav ms-auto gap-2">
+        <li class="nav-item">
+          <a class="nav-link px-3 rounded" routerLink="/browse" routerLinkActive="active bg-warning text-dark fw-semibold">
+            <i class="bi bi-grid-3x3-gap me-1"></i> Browse Vault
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link px-3 rounded" routerLink="/manage" routerLinkActive="active bg-warning text-dark fw-semibold">
+            <i class="bi bi-sliders me-1"></i> Vault Manager
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>

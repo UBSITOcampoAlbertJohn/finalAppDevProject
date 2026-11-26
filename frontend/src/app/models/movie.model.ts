@@ -5,7 +5,9 @@ export interface Movie {
   _id?: string;
   title: string;
   description: string;
+  synopsis?: string;
   releaseDate: string;
+  releaseYear?: number;
   genre: string[];
   rating: number;
   duration: number;
@@ -16,6 +18,7 @@ export interface Movie {
   trailerUrl?: string;
   category: MovieCategory;
   status: MovieStatus;
+  watched?: boolean;
   createdAt?: string;
   updatedAt?: string;
 }

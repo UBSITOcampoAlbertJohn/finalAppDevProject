@@ -1,0 +1,129 @@
+<div class="container py-4 text-light">
+  <h2 class="fw-bold mb-1">Vault Manager</h2>
+  <p class="text-secondary mb-4">Add new entries, update ratings, or remove films from your archive</p>
+
+  <div class="row g-4">
+    <!-- Add / Edit Form -->
+    <div class="col-lg-5">
+      <div class="card bg-dark text-light border-secondary shadow">
+        <div class="card-header border-secondary fw-bold text-warning">
+          {{ editingId() ? 'Edit Movie Entry' : 'Add New Movie' }}
+        </div>
+        <div class="card-body">
+          <form [formGroup]="movieForm" (ngSubmit)="onSubmit()">
+            <div class="mb-3">
+              <label class="form-label small">Title *</label>
+              <input type="text" class="form-control bg-dark text-light border-secondary" formControlName="title" />
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small">Director *</label>
+              <input type="text" class="form-control bg-dark text-light border-secondary" formControlName="director" />
+            </div>
+
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label class="form-label small">Release Date *</label>
+                <input type="date" class="form-control bg-dark text-light border-secondary" formControlName="releaseDate" />
+              </div>
+              <div class="col-6">
+                <label class="form-label small">Rating (1–10) *</label>
+                <input type="number" step="0.1" class="form-control bg-dark text-light border-secondary" formControlName="rating" />
+              </div>
+            </div>
+
+            <div class="row g-2 mb-3">
+              <div class="col-8">
+                <label class="form-label small">Genres (comma-separated) *</label>
+                <input type="text" class="form-control bg-dark text-light border-secondary" formControlName="genreInput" placeholder="Action, Sci-Fi" />
+              </div>
+              <div class="col-4">
+                <label class="form-label small">Duration (min) *</label>
+                <input type="number" class="form-control bg-dark text-light border-secondary" formControlName="duration" />
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small">Cast (comma-separated)</label>
+              <input type="text" class="form-control bg-dark text-light border-secondary" formControlName="castInput" placeholder="Actor 1, Actor 2" />
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small">Poster Image URL</label>
+              <input type="url" class="form-control bg-dark text-light border-secondary" formControlName="posterUrl" placeholder="https://..." />
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small">Description / Synopsis *</label>
+              <textarea rows="3" class="form-control bg-dark text-light border-secondary" formControlName="description"></textarea>
+            </div>
+
+            <div class="form-check mb-4">
+              <input class="form-check-input" type="checkbox" id="watchedCheck" formControlName="watched" />
+              <label class="form-check-label" for="watchedCheck">Mark as Watched</label>
+            </div>
+
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-warning fw-semibold flex-grow-1" [disabled]="movieForm.invalid">
+                {{ editingId() ? 'Save Changes' : 'Add to Vault' }}
+              </button>
+              @if (editingId()) {
+                <button type="button" class="btn btn-outline-secondary" (click)="resetForm()">
+                  Cancel
+                </button>
+              }
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Existing Movies Table -->
+    <div class="col-lg-7">
+      <div class="card bg-dark text-light border-secondary shadow">
+        <div class="card-header border-secondary fw-bold">
+          Current Archive ({{ movieService.movies().length }})
+        </div>
+        <div class="table-responsive">
+          <table class="table table-dark table-hover align-middle mb-0">
+            <thead>
+              <tr class="text-secondary small">
+                <th>Title</th>
+                <th>Year</th>
+                <th>Rating</th>
+                <th>Status</th>
+                <th class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (m of movieService.movies(); track m._id) {
+                <tr>
+                  <td class="fw-semibold">{{ m.title }}</td>
+                  <td>{{ m.releaseDate | date:'yyyy' }}</td>
+                  <td><span class="badge bg-warning text-dark">{{ m.rating }}/10</span></td>
+                  <td>
+                    <span class="badge" [class.bg-success]="m.watched" [class.bg-secondary]="!m.watched">
+                      {{ m.watched ? 'Watched' : 'Watchlist' }}
+                    </span>
+                  </td>
+                  <td class="text-end">
+                    <button class="btn btn-sm btn-outline-warning me-1" (click)="startEdit(m)" title="Edit">
+                      <i class="bi bi-pencil"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline-danger" (click)="deleteMovie(m._id)" title="Delete">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="5" class="text-center text-secondary py-4">No movies in vault yet.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

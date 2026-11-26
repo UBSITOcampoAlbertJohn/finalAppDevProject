@@ -1,0 +1,67 @@
+<div class="container py-4 text-light">
+  <a routerLink="/browse" class="btn btn-outline-secondary btn-sm mb-4">
+    <i class="bi bi-arrow-left me-1"></i> Back to Vault
+  </a>
+
+  @if (loading()) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-warning" role="status"></div>
+    </div>
+  } @else if (!movie()) {
+    <div class="alert alert-danger">Movie not found in the vault.</div>
+  } @else {
+    <div class="card bg-dark text-light border-secondary shadow">
+      <div class="row g-0">
+        <div class="col-md-4">
+          <img
+            [src]="movie()!.posterUrl || 'https://placehold.co/400x600/161b22/ffc107?text=No+Poster'"
+            [alt]="movie()!.title"
+            class="img-fluid rounded-start w-100 h-100 object-fit-cover"
+          />
+        </div>
+        <div class="col-md-8">
+          <div class="card-body p-4 d-flex flex-column h-100">
+            <div class="d-flex justify-content-between align-items-start gap-3 mb-2">
+              <h2 class="fw-bold mb-0">{{ movie()!.title }}</h2>
+              <span class="badge bg-warning text-dark fs-6">
+                <i class="bi bi-star-fill me-1"></i>{{ movie()!.rating }}/10
+              </span>
+            </div>
+
+            <p class="text-secondary mb-3">
+              Directed by <strong class="text-light">{{ movie()!.director }}</strong> •
+              {{ movie()!.releaseDate | date:'yyyy' }} • {{ movie()!.genre.join(', ') }}
+            </p>
+
+            <div class="mb-3 d-flex gap-2">
+              <span
+                class="badge px-3 py-2"
+                [class.bg-success]="movie()!.watched"
+                [class.bg-secondary]="!movie()!.watched"
+              >
+                {{ movie()!.watched ? 'Watched' : 'On Watchlist' }}
+              </span>
+              <span class="badge bg-dark border border-secondary px-3 py-2">{{ movie()!.category }}</span>
+            </div>
+
+            <h6 class="text-uppercase text-secondary small fw-bold">Synopsis / Description</h6>
+            <p class="mb-4">{{ movie()!.description || movie()!.synopsis || 'No description recorded.' }}</p>
+
+            <div class="mt-auto d-flex gap-2">
+              <a
+                [routerLink]="['/manage']"
+                [queryParams]="{ edit: movie()!._id }"
+                class="btn btn-warning fw-semibold"
+              >
+                <i class="bi bi-pencil-square me-1"></i> Edit Movie
+              </a>
+              <button (click)="deleteMovie()" class="btn btn-outline-danger">
+                <i class="bi bi-trash me-1"></i> Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>
