@@ -1,0 +1,115 @@
+<section [id]="sectionId() || null" class="mv-carousel-section mb-5">
+  <div class="d-flex align-items-end justify-content-between mb-3 px-1">
+    <div>
+      <div class="d-flex align-items-center gap-2">
+        <span class="mv-accent-bar"></span>
+        <h3 class="h5 fw-bold mb-0 text-white">{{ title() }}</h3>
+        <span class="mv-row-count">{{ movies().length }}</span>
+      </div>
+      @if (subtitle()) {
+        <p class="small mb-0 mt-1" style="color: #A0A0A0;">{{ subtitle() }}</p>
+      }
+    </div>
+
+    @if (movies().length > 0) {
+      <div class="d-none d-sm-flex align-items-center gap-2">
+        <button
+          type="button"
+          class="mv-arrow-btn"
+          aria-label="Scroll left"
+          (click)="scrollLeft()"
+        >
+          <i class="bi bi-chevron-left"></i>
+        </button>
+        <button
+          type="button"
+          class="mv-arrow-btn"
+          aria-label="Scroll right"
+          (click)="scrollRight()"
+        >
+          <i class="bi bi-chevron-right"></i>
+        </button>
+      </div>
+    }
+  </div>
+
+  @if (movies().length === 0) {
+    <div class="mv-empty-shelf rounded-3 p-4 text-center">
+      <i class="bi bi-collection-play fs-4 d-block mb-1" style="color: #FFC400;"></i>
+      <span class="small" style="color: #A0A0A0;">{{ emptyMessage() }}</span>
+    </div>
+  } @else {
+    <div #track class="mv-carousel-track">
+      @for (movie of movies(); track movie._id || movie.title) {
+        <article class="mv-poster-card">
+          <a [routerLink]="['/movie', movie._id]" class="mv-poster-link text-decoration-none">
+            <div class="mv-poster-media">
+              <img
+                [src]="movie.posterUrl || 'https://placehold.co/400x600/20242A/FFC400?text=Movie+Vault'"
+                [alt]="movie.title"
+                loading="lazy"
+                class="mv-poster-img"
+                (error)="onPosterError($event)"
+              />
+
+              <div class="mv-top-badges">
+                <span class="mv-rating-badge">
+                  <i class="bi bi-star-fill me-1"></i>{{ movie.rating | number:'1.1-1' }}
+                </span>
+                @if (isSaved(movie)) {
+                  <span class="mv-saved-badge" title="In Watchlist">
+                    <i class="bi bi-bookmark-check-fill"></i>
+                  </span>
+                }
+              </div>
+
+              <div class="mv-hover-overlay">
+                <div class="mv-hover-meta">
+                  <span class="badge bg-dark bg-opacity-75 border border-secondary text-light mb-2">
+                    {{ movie.category }}
+                  </span>
+                  <p class="mv-hover-synopsis mb-3">
+                    {{ movie.description }}
+                  </p>
+                </div>
+
+                <div class="d-flex flex-column gap-2 w-100">
+                  <button
+                    type="button"
+                    class="btn btn-mv-gold btn-sm w-100 d-flex align-items-center justify-content-center gap-1"
+                    (click)="onTrailerClick($event, movie)"
+                  >
+                    <i class="bi bi-play-fill fs-6"></i> Play Trailer
+                  </button>
+
+                  <div class="d-flex gap-2">
+                    <span class="btn btn-mv-glass btn-sm flex-grow-1 text-center">
+                      <i class="bi bi-info-circle me-1"></i>More Info
+                    </span>
+                    <button
+                      type="button"
+                      class="btn btn-mv-glass btn-sm px-2"
+                      [class.mv-watchlisted-btn]="isSaved(movie)"
+                      [title]="isSaved(movie) ? 'Remove from Watchlist' : 'Add to Watchlist'"
+                      (click)="onWatchlistClick($event, movie)"
+                    >
+                      <i class="bi" [class.bi-check-lg]="isSaved(movie)" [class.bi-plus-lg]="!isSaved(movie)"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mv-card-info">
+              <h4 class="mv-card-title text-truncate" [title]="movie.title">{{ movie.title }}</h4>
+              <div class="d-flex align-items-center justify-content-between small" style="color: #A0A0A0;">
+                <span>{{ movie.releaseDate | date:'yyyy' }}</span>
+                <span class="text-truncate ms-2">{{ (movie.genre || []).slice(0, 2).join(' • ') }}</span>
+              </div>
+            </div>
+          </a>
+        </article>
+      }
+    </div>
+  }
+</section>
