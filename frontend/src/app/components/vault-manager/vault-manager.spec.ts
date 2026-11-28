@@ -1,16 +1,16 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { VaultManager } from './vault-manager';
+import { VaultManagerComponent } from './vault-manager';
 
-describe('VaultManager', () => {
-  let component: VaultManager;
-  let fixture: ComponentFixture<VaultManager>;
+describe('VaultManagerComponent', () => {
+  let component: VaultManagerComponent;
+  let fixture: ComponentFixture<VaultManagerComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [VaultManager],
+      imports: [VaultManagerComponent]
     }).compileComponents();
 
-    fixture = TestBed.createComponent(VaultManager);
+    fixture = TestBed.createComponent(VaultManagerComponent);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });
