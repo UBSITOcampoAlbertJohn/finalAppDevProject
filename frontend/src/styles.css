@@ -1,1 +1,84 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  --mv-black: #08090D;
+  --mv-charcoal: #20242A;
+  --mv-charcoal-elevated: #282D35;
+  --mv-gold: #FFC400;
+  --mv-gold-hover: #FFD23F;
+  --mv-white: #FFFFFF;
+  --mv-gray: #A0A0A0;
+  --mv-border: rgba(255, 255, 255, 0.08);
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--mv-black);
+}
+
+body.mv-body {
+  background-color: var(--mv-black);
+  color: var(--mv-white);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  overflow-x: hidden;
+  margin: 0;
+}
+
+h1, h2, h3, h4, .mv-display {
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  letter-spacing: -0.02em;
+}
+
+/* Primary Vault Gold CTA */
+.btn-mv-gold {
+  background-color: var(--mv-gold);
+  color: #08090D;
+  font-weight: 700;
+  border: none;
+  border-radius: 6px;
+  transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-mv-gold:hover,
+.btn-mv-gold:focus {
+  background-color: var(--mv-gold-hover);
+  color: #08090D;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(255, 196, 0, 0.3);
+}
+
+/* Secondary Glass CTA */
+.btn-mv-glass {
+  background-color: rgba(32, 36, 42, 0.78);
+  color: var(--mv-white);
+  font-weight: 600;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(10px);
+  border-radius: 6px;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.btn-mv-glass:hover,
+.btn-mv-glass:focus {
+  background-color: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.4);
+  color: var(--mv-white);
+  transform: translateY(-1px);
+}
+
+/* Custom Dark Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--mv-black);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2c313a;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #434a57;
+}
