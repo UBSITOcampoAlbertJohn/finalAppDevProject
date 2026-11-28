@@ -1,175 +1,191 @@
-.mv-accent-bar {
-  width: 4px;
-  height: 20px;
-  border-radius: 2px;
-  background-color: #FFC400;
-  display: inline-block;
+.carousel-section {
+  position: relative;
 }
 
-.mv-row-count {
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: #A0A0A0;
-  background-color: #20242A;
-  padding: 0.1rem 0.5rem;
-  border-radius: 999px;
+.carousel-wrapper {
+  position: relative;
 }
 
-.mv-arrow-btn {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background-color: #20242A;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #FFFFFF;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-}
-
-.mv-arrow-btn:hover {
-  background-color: #FFC400;
-  border-color: #FFC400;
-  color: #08090D;
-}
-
-.mv-empty-shelf {
-  background-color: #20242A;
-  border: 1px dashed rgba(255, 255, 255, 0.14);
-}
-
-.mv-carousel-track {
+.carousel-track {
   display: flex;
-  gap: 1.1rem;
+  gap: 1rem;
   overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  padding: 0.4rem 0.25rem 0.85rem;
+  scroll-behavior: smooth;
+  padding: 0.75rem 0 1.25rem;
   scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
-.mv-carousel-track::-webkit-scrollbar {
+.carousel-track::-webkit-scrollbar {
   display: none;
 }
 
-.mv-poster-card {
-  flex: 0 0 185px;
-  scroll-snap-align: start;
-  background-color: #20242A;
-  border-radius: 10px;
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+/* Carousel Navigation Arrows */
+.carousel-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+  width: 42px;
+  height: 76%;
+  background: rgba(8, 9, 13, 0.78);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  opacity: 0;
+  transition: opacity 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+  cursor: pointer;
+}
+
+.carousel-wrapper:hover .carousel-nav {
+  opacity: 1;
+}
+
+.carousel-nav:hover {
+  background: rgba(32, 36, 42, 0.95);
+  color: #FFC400;
+  border-color: rgba(255, 196, 0, 0.5);
+}
+
+.carousel-nav.prev {
+  left: -0.5rem;
+}
+
+.carousel-nav.next {
+  right: -0.5rem;
+}
+
+/* Movie Card */
+.movie-card {
+  flex: 0 0 190px;
+  position: relative;
+  border-radius: 0.65rem;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (min-width: 768px) {
-  .mv-poster-card {
+  .movie-card {
     flex: 0 0 215px;
   }
 }
 
-.mv-poster-card:hover {
-  transform: translateY(-6px) scale(1.02);
-  border-color: rgba(255, 196, 0, 0.55);
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.75);
+.movie-card.ranked-card {
+  flex: 0 0 235px;
+  display: flex;
+  align-items: flex-end;
 }
 
-.mv-poster-media {
+.rank-badge {
+  font-size: 4.5rem;
+  font-weight: 900;
+  line-height: 0.85;
+  color: #08090D;
+  -webkit-text-stroke: 2px #FFC400;
+  margin-right: -0.65rem;
+  z-index: 1;
+  user-select: none;
+}
+
+.poster-box {
   position: relative;
-  aspect-ratio: 2 / 3;
   width: 100%;
-  background-color: #14171c;
+  aspect-ratio: 2 / 3;
+  border-radius: 0.65rem;
   overflow: hidden;
+  background-color: #20242A;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  z-index: 2;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
-.mv-poster-img {
+.movie-card:hover .poster-box {
+  transform: scale(1.04);
+  border-color: rgba(255, 196, 0, 0.65);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.75);
+}
+
+.poster-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
-  transition: transform 0.4s ease, filter 0.3s ease;
 }
 
-.mv-poster-card:hover .mv-poster-img {
-  transform: scale(1.06);
-  filter: brightness(0.45);
-}
-
-.mv-top-badges {
+.card-rating-badge {
   position: absolute;
-  top: 0.6rem;
-  left: 0.6rem;
-  right: 0.6rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  z-index: 2;
-  pointer-events: none;
-}
-
-.mv-rating-badge {
-  background-color: rgba(8, 9, 13, 0.88);
+  top: 0.55rem;
+  left: 0.55rem;
+  background: rgba(8, 9, 13, 0.82);
   color: #FFC400;
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   font-weight: 700;
   padding: 0.2rem 0.5rem;
-  border-radius: 6px;
-  border: 1px solid rgba(255, 196, 0, 0.35);
+  border-radius: 0.35rem;
+  border: 1px solid rgba(255, 196, 0, 0.3);
 }
 
-.mv-saved-badge {
-  background-color: #FFC400;
-  color: #08090D;
-  width: 26px;
-  height: 26px;
-  border-radius: 6px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.8rem;
-}
-
-.mv-hover-overlay {
+/* Hover Overlay */
+.card-overlay {
   position: absolute;
   inset: 0;
-  padding: 0.9rem;
-  background: linear-gradient(180deg, rgba(8, 9, 13, 0.25) 0%, rgba(8, 9, 13, 0.96) 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(8, 9, 13, 0.15) 0%,
+    rgba(8, 9, 13, 0.78) 55%,
+    rgba(8, 9, 13, 0.96) 100%
+  );
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
+  padding: 0.85rem;
   opacity: 0;
-  transition: opacity 0.25s ease;
-  z-index: 3;
+  transition: opacity 0.22s ease;
 }
 
-.mv-poster-card:hover .mv-hover-overlay,
-.mv-poster-card:focus-within .mv-hover-overlay {
+.poster-box:hover .card-overlay,
+.poster-box:focus-within .card-overlay {
   opacity: 1;
 }
 
-.mv-hover-synopsis {
-  color: #E2E4E9;
-  font-size: 0.78rem;
-  line-height: 1.4;
+.card-title {
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.25;
   display: -webkit-box;
-  -webkit-line-clamp: 4;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
-.mv-watchlisted-btn {
-  border-color: #FFC400 !important;
-  color: #FFC400 !important;
+.card-meta {
+  color: #adb5bd;
+  font-size: 0.78rem;
 }
 
-.mv-card-info {
-  padding: 0.75rem 0.85rem;
-  background-color: #20242A;
+.watchlist-btn {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  background-color: rgba(32, 36, 42, 0.9);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
 }
 
-.mv-card-title {
-  color: #FFFFFF;
-  font-size: 0.95rem;
-  font-weight: 700;
-  margin-bottom: 0.25rem;
+.watchlist-btn:hover,
+.watchlist-btn.active {
+  background-color: #FFC400;
+  color: #08090D;
+  border-color: #FFC400;
 }

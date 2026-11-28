@@ -1,16 +1,19 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { BrowseVault } from './browse-vault';
+import { provideRouter } from '@angular/router';
+import { provideHttpClient } from '@angular/common/http';
+import { BrowseVaultComponent } from './browse-vault';
 
-describe('BrowseVault', () => {
-  let component: BrowseVault;
-  let fixture: ComponentFixture<BrowseVault>;
+describe('BrowseVaultComponent', () => {
+  let component: BrowseVaultComponent;
+  let fixture: ComponentFixture<BrowseVaultComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [BrowseVault],
+      imports: [BrowseVaultComponent],
+      providers: [provideRouter([]), provideHttpClient()],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(BrowseVault);
+    fixture = TestBed.createComponent(BrowseVaultComponent);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });
