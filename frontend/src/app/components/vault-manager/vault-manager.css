@@ -1,0 +1,92 @@
+.vault-manager-page {
+  background-color: #08090D;
+  min-height: 100vh;
+  padding-top: 6rem;
+  color: #f8f9fa;
+}
+
+.stat-pill {
+  background-color: #20242A;
+  border: 1px solid rgba(255, 196, 0, 0.25);
+  min-width: 110px;
+}
+
+.vault-card {
+  background-color: #20242A;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.vault-input {
+  background-color: #08090D;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #f8f9fa;
+}
+
+.vault-input:focus {
+  background-color: #08090D;
+  border-color: #FFC400;
+  color: #fff;
+  box-shadow: 0 0 0 0.2rem rgba(255, 196, 0, 0.18);
+}
+
+.vault-input::placeholder {
+  color: #6c757d;
+}
+
+.poster-preview-box {
+  background-color: #08090D;
+  border: 1px dashed rgba(255, 196, 0, 0.4);
+}
+
+.preview-thumb {
+  width: 44px;
+  height: 66px;
+  object-fit: cover;
+}
+
+.search-box {
+  min-width: 200px;
+}
+
+.filter-select {
+  width: auto;
+}
+
+.empty-catalog {
+  background-color: #08090D;
+  border: 1px dashed rgba(255, 255, 255, 0.12);
+}
+
+.catalog-item {
+  background-color: #08090D;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.catalog-item:hover {
+  border-color: rgba(255, 196, 0, 0.45);
+}
+
+.catalog-item.editing-highlight {
+  border-color: #FFC400;
+  box-shadow: 0 0 0 1px rgba(255, 196, 0, 0.35);
+}
+
+.catalog-thumb {
+  width: 54px;
+  height: 80px;
+  flex-shrink: 0;
+}
+
+.shelf-badge {
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #e2e8f0;
+}
+
+.hover-gold:hover {
+  color: #FFC400 !important;
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}

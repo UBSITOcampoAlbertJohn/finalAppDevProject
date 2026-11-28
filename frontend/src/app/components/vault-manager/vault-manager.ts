@@ -1,14 +1,14 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MovieService } from '../../services/movie.service';
 import { Movie, MovieCategory, MovieStatus } from '../../models/movie.model';
 
 @Component({
   selector: 'app-vault-manager',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink],
   templateUrl: './vault-manager.html',
   styleUrl: './vault-manager.css'
 })
@@ -18,6 +18,11 @@ export class VaultManagerComponent implements OnInit {
   movieService = inject(MovieService);
 
   editingId = signal<string | null>(null);
+  searchQuery = signal<string>('');
+  selectedCategoryFilter = signal<string>('All');
+
+  readonly categories: MovieCategory[] = ['Featured', 'Trending', 'Top Rated'];
+  readonly statuses: MovieStatus[] = ['Published', 'Draft'];
 
   movieForm = this.fb.nonNullable.group({
     title: ['', Validators.required],
@@ -34,6 +39,24 @@ export class VaultManagerComponent implements OnInit {
     watched: [false]
   });
 
+  filteredMovies = computed(() => {
+    const movies = this.movieService.movies();
+    const query = this.searchQuery().toLowerCase().trim();
+    const cat = this.selectedCategoryFilter();
+
+    return movies.filter((m) => {
+      const matchesCat = cat === 'All' || m.category === cat;
+      const matchesQuery =
+        !query ||
+        m.title.toLowerCase().includes(query) ||
+        m.director.toLowerCase().includes(query) ||
+        (m.genre || []).some((g) => g.toLowerCase().includes(query));
+      return matchesCat && matchesQuery;
+    });
+  });
+
+  totalWatchedCount = computed(() => this.movieService.movies().filter((m) => m.watched).length);
+
   ngOnInit(): void {
     this.movieService.loadMovies();
 
@@ -47,17 +70,20 @@ export class VaultManagerComponent implements OnInit {
   }
 
   onSubmit(): void {
-    if (this.movieForm.invalid) return;
+    if (this.movieForm.invalid) {
+      this.movieForm.markAllAsTouched();
+      return;
+    }
 
     const raw = this.movieForm.getRawValue();
     const payload: Partial<Movie> = {
       title: raw.title,
       director: raw.director,
       releaseDate: raw.releaseDate,
-      genre: raw.genreInput.split(',').map(g => g.trim()).filter(Boolean),
+      genre: raw.genreInput.split(',').map((g) => g.trim()).filter(Boolean),
       rating: raw.rating,
       duration: raw.duration,
-      cast: raw.castInput.split(',').map(c => c.trim()).filter(Boolean),
+      cast: raw.castInput.split(',').map((c) => c.trim()).filter(Boolean),
       posterUrl: raw.posterUrl,
       description: raw.description,
       category: raw.category,
@@ -94,6 +120,14 @@ export class VaultManagerComponent implements OnInit {
       category: movie.category || 'Featured',
       status: movie.status || 'Published',
       watched: !!movie.watched
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  toggleQuickWatched(movie: Movie): void {
+    if (!movie._id) return;
+    this.movieService.updateMovie(movie._id, { watched: !movie.watched }).subscribe(() => {
+      this.movieService.loadMovies();
     });
   }
 
