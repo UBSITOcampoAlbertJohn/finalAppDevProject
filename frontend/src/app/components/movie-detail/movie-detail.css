@@ -1,0 +1,115 @@
+.movie-detail-page {
+  background-color: #08090D;
+  min-height: 100vh;
+  color: #f8f9fa;
+}
+
+.detail-loader {
+  padding-top: 8rem !important;
+}
+
+.empty-detail-card {
+  max-width: 480px;
+  background-color: #20242A;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.detail-hero {
+  padding-top: 4.5rem;
+  overflow: hidden;
+}
+
+.detail-backdrop {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center 20%;
+  filter: blur(18px) brightness(0.45);
+  transform: scale(1.08);
+  z-index: 0;
+}
+
+.detail-gradient-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(8, 9, 13, 0.55) 0%,
+    rgba(8, 9, 13, 0.85) 65%,
+    #08090D 100%
+  );
+  z-index: 1;
+}
+
+.back-pill {
+  background-color: rgba(8, 9, 13, 0.65);
+  backdrop-filter: blur(6px);
+}
+
+.detail-poster-card {
+  aspect-ratio: 2 / 3;
+  background-color: #20242A;
+  border: 1px solid rgba(255, 196, 0, 0.35);
+}
+
+.detail-title {
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.detail-synopsis {
+  max-width: 720px;
+  font-size: 1.02rem;
+  line-height: 1.6;
+}
+
+.status-badge {
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #e2e8f0;
+}
+
+.rating-badge {
+  background-color: rgba(255, 196, 0, 0.18);
+  color: #FFC400;
+  border: 1px solid rgba(255, 196, 0, 0.4);
+}
+
+.genre-chip {
+  background-color: #20242A;
+  color: #FFC400;
+  border: 1px solid rgba(255, 196, 0, 0.3);
+}
+
+.vault-panel {
+  background-color: #20242A;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.cast-chip {
+  background-color: #08090D;
+  color: #e2e8f0;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.mv-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(8, 9, 13, 0.88);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 1060;
+}
+
+.mv-trailer-dialog {
+  width: 100%;
+  max-width: 920px;
+  background-color: #20242A;
+  border: 1px solid rgba(255, 196, 0, 0.35);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85);
+}

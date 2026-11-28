@@ -1,67 +1,196 @@
-<div class="container py-4 text-light">
-  <a routerLink="/browse" class="btn btn-outline-secondary btn-sm mb-4">
-    <i class="bi bi-arrow-left me-1"></i> Back to Vault
-  </a>
-
+<div class="movie-detail-page">
   @if (loading()) {
-    <div class="text-center py-5">
-      <div class="spinner-border text-warning" role="status"></div>
+    <div class="container py-5 text-center detail-loader">
+      <div class="spinner-border text-warning" role="status">
+        <span class="visually-hidden">Loading movie details...</span>
+      </div>
+      <p class="text-secondary mt-3 mb-0">Loading feature presentation...</p>
     </div>
   } @else if (!movie()) {
-    <div class="alert alert-danger">Movie not found in the vault.</div>
+    <div class="container py-5 text-center detail-loader">
+      <div class="empty-detail-card p-5 rounded-4 mx-auto">
+        <h3 class="fw-bold text-white mb-2">Title Not Found in Vault</h3>
+        <p class="text-secondary mb-4">This movie may have been removed or the link is invalid.</p>
+        <a routerLink="/browse" class="btn btn-warning fw-semibold px-4">Back to Browse</a>
+      </div>
+    </div>
   } @else {
-    <div class="card bg-dark text-light border-secondary shadow">
-      <div class="row g-0">
-        <div class="col-md-4">
-          <img
-            [src]="movie()!.posterUrl || 'https://placehold.co/400x600/161b22/ffc107?text=No+Poster'"
-            [alt]="movie()!.title"
-            class="img-fluid rounded-start w-100 h-100 object-fit-cover"
-          />
-        </div>
-        <div class="col-md-8">
-          <div class="card-body p-4 d-flex flex-column h-100">
-            <div class="d-flex justify-content-between align-items-start gap-3 mb-2">
-              <h2 class="fw-bold mb-0">{{ movie()!.title }}</h2>
-              <span class="badge bg-warning text-dark fs-6">
-                <i class="bi bi-star-fill me-1"></i>{{ movie()!.rating }}/10
-              </span>
+    @let item = movie()!;
+
+    <!-- Cinematic Backdrop Hero -->
+    <section class="detail-hero position-relative">
+      <div
+        class="detail-backdrop"
+        [style.backgroundImage]="'url(' + (item.posterUrl || 'https://placehold.co/1280x720/20242A/FFC400?text=Movie+Vault') + ')'"
+      ></div>
+      <div class="detail-gradient-overlay"></div>
+
+      <div class="container position-relative z-2 pt-5 pb-4">
+        <a routerLink="/browse" class="btn btn-sm btn-outline-light rounded-pill px-3 mb-4 back-pill">
+          ← Back to Browse
+        </a>
+
+        <div class="row g-4 align-items-end">
+          <!-- Poster Card -->
+          <div class="col-12 col-sm-5 col-md-4 col-lg-3">
+            <div class="detail-poster-card rounded-4 overflow-hidden shadow-lg">
+              <img
+                [src]="item.posterUrl || 'https://placehold.co/400x600/20242A/FFC400?text=No+Poster'"
+                [alt]="item.title"
+                class="w-100 h-100 object-fit-cover"
+              />
+            </div>
+          </div>
+
+          <!-- Metadata & Actions -->
+          <div class="col-12 col-sm-7 col-md-8 col-lg-9">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+              @if (item.category) {
+                <span class="badge bg-warning text-dark fw-bold px-2 py-1">{{ item.category }}</span>
+              }
+              @if (item.status) {
+                <span class="badge status-badge px-2 py-1">{{ item.status }}</span>
+              }
+              <span class="badge rating-badge px-2 py-1">★ {{ item.rating }}/10</span>
+              @if (releaseYear()) {
+                <span class="text-light-emphasis small fw-semibold">{{ releaseYear() }}</span>
+              }
+              @if (formattedDuration()) {
+                <span class="text-secondary small">• {{ formattedDuration() }}</span>
+              }
             </div>
 
-            <p class="text-secondary mb-3">
-              Directed by <strong class="text-light">{{ movie()!.director }}</strong> •
-              {{ movie()!.releaseDate | date:'yyyy' }} • {{ movie()!.genre.join(', ') }}
+            <h1 class="detail-title fw-bold text-white mb-3">{{ item.title }}</h1>
+
+            <!-- Genre Pills -->
+            @if (item.genre?.length) {
+              <div class="d-flex flex-wrap gap-2 mb-3">
+                @for (g of item.genre; track g) {
+                  <span class="genre-chip rounded-pill px-3 py-1 small">{{ g }}</span>
+                }
+              </div>
+            }
+
+            <p class="detail-synopsis text-light mb-4">
+              {{ item.description || item.synopsis || 'No synopsis available for this title.' }}
             </p>
 
-            <div class="mb-3 d-flex gap-2">
-              <span
-                class="badge px-3 py-2"
-                [class.bg-success]="movie()!.watched"
-                [class.bg-secondary]="!movie()!.watched"
+            <!-- Action Bar -->
+            <div class="d-flex flex-wrap gap-2">
+              @if (trailerEmbedUrl()) {
+                <button type="button" class="btn btn-warning fw-bold px-4 py-2" (click)="openTrailer()">
+                  ▶ Watch Trailer
+                </button>
+              }
+
+              <button
+                type="button"
+                class="btn px-4 py-2 fw-semibold"
+                [class.btn-warning]="inWatchlist()"
+                [class.btn-outline-light]="!inWatchlist()"
+                (click)="toggleWatchlist()"
               >
-                {{ movie()!.watched ? 'Watched' : 'On Watchlist' }}
-              </span>
-              <span class="badge bg-dark border border-secondary px-3 py-2">{{ movie()!.category }}</span>
-            </div>
+                {{ inWatchlist() ? '✓ In Watchlist' : '+ Add to Watchlist' }}
+              </button>
 
-            <h6 class="text-uppercase text-secondary small fw-bold">Synopsis / Description</h6>
-            <p class="mb-4">{{ movie()!.description || movie()!.synopsis || 'No description recorded.' }}</p>
+              <button
+                type="button"
+                class="btn px-3 py-2 fw-semibold"
+                [class.btn-success]="item.watched"
+                [class.btn-outline-secondary]="!item.watched"
+                (click)="toggleWatched()"
+              >
+                {{ item.watched ? '✓ Watched' : 'Mark as Watched' }}
+              </button>
 
-            <div class="mt-auto d-flex gap-2">
               <a
                 [routerLink]="['/manage']"
-                [queryParams]="{ edit: movie()!._id }"
-                class="btn btn-warning fw-semibold"
+                [queryParams]="{ edit: item._id }"
+                class="btn btn-dark border-secondary px-3 py-2 fw-semibold"
               >
-                <i class="bi bi-pencil-square me-1"></i> Edit Movie
+                Edit in Vault
               </a>
-              <button (click)="deleteMovie()" class="btn btn-outline-danger">
-                <i class="bi bi-trash me-1"></i> Delete
+
+              <button
+                type="button"
+                class="btn btn-outline-danger px-3 py-2 fw-semibold"
+                (click)="deleteMovie()"
+              >
+                Remove
               </button>
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </section>
+
+    <!-- Credits & Details Panel -->
+    <section class="container py-4 pb-5">
+      <div class="row g-4">
+        <div class="col-12 col-lg-8">
+          <div class="vault-panel p-4 rounded-4 h-100">
+            <h5 class="text-warning fw-bold mb-3">Cast & Credits</h5>
+            <div class="mb-3">
+              <span class="text-secondary small text-uppercase d-block mb-1">Director</span>
+              <span class="text-white fw-semibold fs-6">{{ item.director || 'Unknown' }}</span>
+            </div>
+
+            <div>
+              <span class="text-secondary small text-uppercase d-block mb-2">Starring Cast</span>
+              @if (item.cast?.length) {
+                <div class="d-flex flex-wrap gap-2">
+                  @for (actor of item.cast; track actor) {
+                    <span class="cast-chip px-3 py-1 rounded-3 small">{{ actor }}</span>
+                  }
+                </div>
+              } @else {
+                <span class="text-secondary small">No cast listed.</span>
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 col-lg-4">
+          <div class="vault-panel p-4 rounded-4 h-100">
+            <h5 class="text-warning fw-bold mb-3">Vault Metadata</h5>
+            <ul class="list-unstyled mb-0 d-flex flex-column gap-2 small">
+              <li class="d-flex justify-content-between border-bottom border-secondary-subtle pb-2">
+                <span class="text-secondary">Release Date</span>
+                <span class="text-white fw-semibold">{{ item.releaseDate | date:'mediumDate' }}</span>
+              </li>
+              <li class="d-flex justify-content-between border-bottom border-secondary-subtle pb-2">
+                <span class="text-secondary">Runtime</span>
+                <span class="text-white fw-semibold">{{ item.duration }} mins</span>
+              </li>
+              <li class="d-flex justify-content-between border-bottom border-secondary-subtle pb-2">
+                <span class="text-secondary">Vault Shelf</span>
+                <span class="text-white fw-semibold">{{ item.category || 'Featured' }}</span>
+              </li>
+              <li class="d-flex justify-content-between">
+                <span class="text-secondary">Viewing Status</span>
+                <span [class.text-success]="item.watched" [class.text-warning]="!item.watched" class="fw-semibold">
+                  {{ item.watched ? 'Watched' : 'Unwatched' }}
+                </span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Trailer Modal -->
+    @if (showTrailer() && trailerEmbedUrl()) {
+      <div class="mv-modal-backdrop" (click)="closeTrailer()">
+        <div class="mv-trailer-dialog" (click)="$event.stopPropagation()">
+          <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom border-secondary">
+            <span class="fw-bold text-warning">{{ item.title }} — Trailer</span>
+            <button type="button" class="btn btn-sm btn-outline-light" (click)="closeTrailer()">✕</button>
+          </div>
+          <div class="ratio ratio-16x9 bg-black">
+            <iframe [src]="trailerEmbedUrl()" title="Movie Trailer" allowfullscreen></iframe>
+          </div>
+        </div>
+      </div>
+    }
   }
 </div>
