@@ -3,6 +3,7 @@ const express = require('express');
 const cors = require('cors');
 const connectDB = require('./config/db');
 const movieRoutes = require('./routes/movieRoutes');
+const tmdbRoutes = require('./routes/tmdbRoutes');
 const errorHandler = require('./middleware/errorHandler');
 
 const app = express();
@@ -25,11 +26,12 @@ app.get('/api/health', (req, res) => {
 
 // API Routes
 app.use('/api/movies', movieRoutes);
+app.use('/api/tmdb', tmdbRoutes);
 
-// Centralized Error Handler
+// Error handler middleware (must be registered after routes)
 app.use(errorHandler);
 
-const PORT = process.env.PORT || 4200;
+const PORT = process.env.PORT || 4800;
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });
