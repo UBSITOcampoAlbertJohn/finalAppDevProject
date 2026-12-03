@@ -1,341 +1,341 @@
-<!-- Loading State -->
-@if (movieService.loading() && movieService.movies().length === 0) {
-  <div class="container-fluid px-3 px-lg-5 py-5">
-    <div class="mv-hero-skeleton rounded-4 mb-5 d-flex align-items-center justify-content-center">
-      <div class="text-center">
-        <div class="spinner-border" style="color: #FFC400;" role="status"></div>
-        <p class="mt-3 mb-0 small" style="color: #A0A0A0;">Loading Movie Vault...</p>
-      </div>
-    </div>
-  </div>
-} @else {
-  <!-- CINEMATIC HERO BANNER -->
-  @if (heroMovie(); as featured) {
-    <section class="mv-hero">
-      <div
-        class="mv-hero-backdrop"
-        [style.background-image]="'url(' + (featured.backdropUrl || featured.posterUrl || 'https://placehold.co/1600x900/08090D/FFC400?text=Movie+Vault') + ')'"
-      ></div>
-      <div class="mv-hero-gradient-left"></div>
-      <div class="mv-hero-gradient-bottom"></div>
-
-      <div class="container-fluid px-3 px-lg-5 position-relative z-2 h-100 d-flex align-items-center">
-        <div class="mv-hero-content py-5">
-          <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-            <span class="mv-featured-badge">
-              <i class="bi bi-stars me-1"></i>FEATURED PREMIERE
-            </span>
-            <span class="mv-hero-rating">
-              <i class="bi bi-star-fill me-1"></i>{{ featured.rating | number:'1.1-1' }}/10
-            </span>
-            <span class="mv-hero-meta-item">{{ featured.releaseDate | date:'yyyy' }}</span>
-            <span class="mv-hero-meta-item">{{ featured.duration }} min</span>
-          </div>
-
-          <h1 class="mv-hero-title mb-3">{{ featured.title }}</h1>
-
-          <div class="d-flex flex-wrap gap-2 mb-3">
-            @for (g of featured.genre; track g) {
-              <span class="mv-genre-chip">{{ g }}</span>
-            }
-          </div>
-
-          <p class="mv-hero-description mb-4">
-            {{ featured.description }}
-          </p>
-
-          <div class="d-flex flex-wrap align-items-center gap-3">
-            <button
-              type="button"
-              class="btn btn-mv-gold btn-lg px-4 d-inline-flex align-items-center gap-2"
-              (click)="openTrailer(featured)"
-            >
-              <i class="bi bi-play-fill fs-5"></i> WATCH TRAILER
-            </button>
-
-            <a
-              [routerLink]="['/movie', featured._id]"
-              class="btn btn-mv-glass btn-lg px-4 d-inline-flex align-items-center gap-2"
-            >
-              <i class="bi bi-info-circle"></i> MORE INFO
-            </a>
-
-            <button
-              type="button"
-              class="btn btn-mv-glass btn-lg px-3"
-              [title]="movieService.isInWatchlist(featured) ? 'Remove from My Watchlist' : 'Add to My Watchlist'"
-              (click)="movieService.toggleWatchlist(featured)"
-            >
-              <i
-                class="bi"
-                [class.bi-bookmark-check-fill]="movieService.isInWatchlist(featured)"
-                [class.text-warning]="movieService.isInWatchlist(featured)"
-                [class.bi-bookmark-plus]="!movieService.isInWatchlist(featured)"
-              ></i>
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-  }
-
-  <!-- HORIZONTAL CAROUSELS & FULL CATALOG -->
-  <div class="container-fluid px-3 px-lg-5 mv-rows-container">
-    @if (!hasActiveFilters()) {
-      <app-movie-carousel
-        sectionId="row-trending"
-        title="Trending Now"
-        subtitle="Most talked-about titles in your Movie Vault"
-        [movies]="trendingMovies()"
-        [watchlistIds]="movieService.watchlistIds()"
-        (playTrailer)="openTrailer($event)"
-        (toggleWatchlist)="movieService.toggleWatchlist($event)"
+<div class="mv-home pb-5">
+  <!-- 1. Featured Hero Section (with resilient fallback state) -->
+  <header class="mv-hero position-relative overflow-hidden mb-4">
+    @if (heroBackdropUrl(); as backdropUrl) {
+      <img
+        [src]="backdropUrl"
+        [alt]="featuredMovie()?.title || 'Movie Vault Featured Discovery'"
+        class="mv-hero-backdrop w-100 h-100"
+        (error)="onHeroBackdropError()"
       />
-
-      <app-movie-carousel
-        title="Latest Releases"
-        subtitle="Now playing and recent theatrical arrivals"
-        [movies]="latestReleases()"
-        [watchlistIds]="movieService.watchlistIds()"
-        (playTrailer)="openTrailer($event)"
-        (toggleWatchlist)="movieService.toggleWatchlist($event)"
-      />
-
-      <app-movie-carousel
-        title="Top Rated Movies"
-        subtitle="Critically acclaimed cinema rated 8.4 and above"
-        [movies]="topRatedMovies()"
-        [watchlistIds]="movieService.watchlistIds()"
-        (playTrailer)="openTrailer($event)"
-        (toggleWatchlist)="movieService.toggleWatchlist($event)"
-      />
-
-      <app-movie-carousel
-        title="Upcoming Movies"
-        subtitle="Anticipated releases arriving soon in the Vault"
-        [movies]="upcomingMovies()"
-        [watchlistIds]="movieService.watchlistIds()"
-        (playTrailer)="openTrailer($event)"
-        (toggleWatchlist)="movieService.toggleWatchlist($event)"
-      />
-
-      <app-movie-carousel
-        title="Action & Adventure"
-        [movies]="actionAdventureMovies()"
-        [watchlistIds]="movieService.watchlistIds()"
-        (playTrailer)="openTrailer($event)"
-        (toggleWatchlist)="movieService.toggleWatchlist($event)"
-      />
-
-      <app-movie-carousel
-        title="Science Fiction"
-        [movies]="sciFiMovies()"
-        [watchlistIds]="movieService.watchlistIds()"
-        (playTrailer)="openTrailer($event)"
-        (toggleWatchlist)="movieService.toggleWatchlist($event)"
-      />
-
-      <app-movie-carousel
-        title="Horror & Thriller"
-        [movies]="thrillerHorrorMovies()"
-        [watchlistIds]="movieService.watchlistIds()"
-        (playTrailer)="openTrailer($event)"
-        (toggleWatchlist)="movieService.toggleWatchlist($event)"
-      />
-
-      <app-movie-carousel
-        title="Comedy & Family"
-        [movies]="comedyFamilyMovies()"
-        [watchlistIds]="movieService.watchlistIds()"
-        (playTrailer)="openTrailer($event)"
-        (toggleWatchlist)="movieService.toggleWatchlist($event)"
-      />
-
-      <app-movie-carousel
-        title="Recently Added"
-        [movies]="recentlyAddedMovies()"
-        [watchlistIds]="movieService.watchlistIds()"
-        (playTrailer)="openTrailer($event)"
-        (toggleWatchlist)="movieService.toggleWatchlist($event)"
-      />
-
-      <app-movie-carousel
-        sectionId="row-watchlist"
-        title="My Watchlist"
-        subtitle="Saved titles queued for your next watch session"
-        [movies]="movieService.watchlistMovies()"
-        [watchlistIds]="movieService.watchlistIds()"
-        emptyMessage="Your watchlist is empty. Hover over any poster and click + to save it here."
-        (playTrailer)="openTrailer($event)"
-        (toggleWatchlist)="movieService.toggleWatchlist($event)"
-      />
+    } @else {
+      <div class="mv-hero-fallback-bg position-absolute inset-0" aria-hidden="true"></div>
     }
+    <div class="mv-hero-scrim position-absolute inset-0"></div>
 
-    <!-- FULL VAULT CATALOG FILTER & GRID (Preserved Functionality) -->
-    <section id="browse-catalog" class="pt-3 mt-4 border-top" style="border-color: rgba(255,255,255,0.08) !important;">
-      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
-        <div>
-          <div class="d-flex align-items-center gap-2">
-            <span class="mv-accent-bar"></span>
-            <h2 class="h4 fw-bold mb-0 text-white">Explore Full Vault Catalog</h2>
-          </div>
-          <p class="small mb-0 mt-1" style="color: #A0A0A0;">
-            Filter across all {{ movieService.movies().length }} archived films by title, director, genre, or status
-          </p>
-        </div>
-
-        <div class="d-flex gap-2">
-          @if (hasActiveFilters()) {
-            <button type="button" class="btn btn-mv-glass btn-sm px-3" (click)="resetFilters()">
-              <i class="bi bi-arrow-counterclockwise me-1"></i>Reset Filters
-            </button>
-          }
-          <a routerLink="/manage" class="btn btn-mv-gold btn-sm px-3 d-inline-flex align-items-center">
-            <i class="bi bi-plus-circle me-1"></i> Add Movie
-          </a>
-        </div>
-      </div>
-
-      <!-- Search & Filters -->
-      <div class="row g-3 mb-4">
-        <div class="col-md-6">
-          <div class="input-group">
-            <span class="input-group-text mv-filter-control border-end-0">
-              <i class="bi bi-search" style="color: #FFC400;"></i>
+    <div class="container-fluid px-4 px-lg-5 position-relative mv-hero-content py-5">
+      @if (featuredMovie(); as hero) {
+        <div class="row">
+          <div class="col-12 col-xl-8">
+            <span class="badge mv-featured-badge mb-3">
+              <i class="bi bi-lightning-charge-fill me-1" aria-hidden="true"></i>Featured Discovery
             </span>
-            <input
-              type="text"
-              class="form-control mv-filter-control border-start-0"
-              placeholder="Search by title, director, or genre..."
-              [ngModel]="searchQuery()"
-              (ngModelChange)="movieService.searchTerm.set($event)"
-            />
+
+            <h1 class="display-4 fw-bold text-white mb-3">{{ hero.title }}</h1>
+
+            <div class="d-flex flex-wrap align-items-center gap-3 mb-3 text-light small">
+              @if (hero.release_date) {
+                <span>
+                  <i class="bi bi-calendar3 me-1 text-warning" aria-hidden="true"></i>{{ hero.release_date }}
+                </span>
+              }
+              @if (hero.vote_average > 0) {
+                <span class="mv-hero-rating">
+                  <i class="bi bi-star-fill text-warning me-1" aria-hidden="true"></i>{{ hero.vote_average.toFixed(1) }} / 10
+                </span>
+              }
+            </div>
+
+            <p class="mv-hero-overview mb-4">
+              {{ hero.overview || 'Explore cast, trailers, release info, and availability on Movie Vault.' }}
+            </p>
+
+            <div class="d-flex flex-wrap align-items-center gap-3">
+              <button
+                type="button"
+                class="btn btn-mv-gold px-4 py-2"
+                (click)="openHeroTrailer(hero)"
+              >
+                <i class="bi bi-play-fill me-1" aria-hidden="true"></i>Watch Trailer
+              </button>
+
+              <a
+                [routerLink]="['/movie', 'tmdb-' + hero.id]"
+                class="btn btn-mv-glass px-4 py-2"
+              >
+                <i class="bi bi-info-circle me-1" aria-hidden="true"></i>More Info
+              </a>
+            </div>
           </div>
-        </div>
-
-        <div class="col-md-3">
-          <select
-            class="form-select mv-filter-control"
-            [ngModel]="selectedGenre()"
-            (ngModelChange)="selectedGenre.set($event)"
-          >
-            @for (g of genres(); track g) {
-              <option [value]="g">{{ g === 'All' ? 'All Genres' : g }}</option>
-            }
-          </select>
-        </div>
-
-        <div class="col-md-3">
-          <select
-            class="form-select mv-filter-control"
-            [ngModel]="selectedStatus()"
-            (ngModelChange)="selectedStatus.set($event)"
-          >
-            <option value="All">All Statuses</option>
-            <option value="Watchlist">My Watchlist</option>
-            <option value="Watched">Watched</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- Filtered Movie Grid -->
-      @if (filteredMovies().length === 0) {
-        <div class="text-center py-5 rounded-4 mv-empty-grid">
-          <i class="bi bi-camera-reels fs-1" style="color: #FFC400;"></i>
-          <h5 class="mt-3 mb-1 text-white">No movies match your current filters</h5>
-          <p class="small mb-3" style="color: #A0A0A0;">Try clearing your search query or switching genres.</p>
-          <button type="button" class="btn btn-mv-gold btn-sm px-4" (click)="resetFilters()">
-            Clear All Filters
-          </button>
         </div>
       } @else {
-        <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-5 row-cols-xl-6 g-3 g-md-4">
-          @for (movie of filteredMovies(); track movie._id) {
-            <div class="col">
-              <div class="mv-grid-card h-100 d-flex flex-column">
-                <a [routerLink]="['/movie', movie._id]" class="text-decoration-none">
-                  <div class="mv-grid-poster">
-                    <img
-                      [src]="movie.posterUrl || 'https://placehold.co/400x600/20242A/FFC400?text=No+Poster'"
-                      [alt]="movie.title"
-                      loading="lazy"
-                      (error)="onGridPosterError($event)"
-                    />
-                    <span class="mv-rating-badge mv-grid-rating">
-                      <i class="bi bi-star-fill me-1"></i>{{ movie.rating | number:'1.1-1' }}
-                    </span>
-                  </div>
-                </a>
+        <div class="row">
+          <div class="col-12 col-xl-8">
+            <span class="badge mv-featured-badge mb-3">
+              <i class="bi bi-film me-1" aria-hidden="true"></i>Movie Vault Discovery
+            </span>
+            <h1 class="display-5 fw-bold text-white mb-3">Discover Cinema &amp; Curate Your Vault</h1>
+            <p class="mv-hero-overview mb-4">
+              @if (tmdbService.anyLoading()) {
+                Loading featured titles, trailers, and Philippine cinema releases...
+              } @else {
+                Browse live trending releases, search titles by name, or manage your personal Movie Vault catalog.
+              }
+            </p>
+            <div class="d-flex flex-wrap align-items-center gap-3">
+              <button
+                type="button"
+                class="btn btn-mv-gold px-4 py-2"
+                (click)="loadDiscoveryShelves(true)"
+              >
+                <i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>Refresh Discovery
+              </button>
+              <a routerLink="/manage" class="btn btn-mv-glass px-4 py-2">
+                <i class="bi bi-collection-play me-1" aria-hidden="true"></i>Open Vault Manager
+              </a>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </header>
 
-                <div class="p-3 d-flex flex-column flex-grow-1">
-                  <h6 class="fw-bold text-white text-truncate mb-1" [title]="movie.title">
-                    {{ movie.title }}
-                  </h6>
-                  <p class="small mb-3" style="color: #A0A0A0;">
-                    {{ movie.releaseDate | date:'yyyy' }} • {{ (movie.genre || []).slice(0, 2).join(', ') }}
-                  </p>
+  <div class="container-fluid px-4 px-lg-5">
+    <!-- Live TMDB Search Bar -->
+    <section class="mv-search-bar mb-5" aria-label="Search TMDB movies">
+      <form
+        class="d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center gap-2"
+        (submit)="onSearchSubmit($event, searchInput.value)"
+      >
+        <div class="position-relative flex-grow-1">
+          <i
+            class="bi bi-search mv-search-icon position-absolute top-50 translate-middle-y ms-3"
+            aria-hidden="true"
+          ></i>
+          <input
+            #searchInput
+            type="search"
+            class="form-control mv-search-input ps-5"
+            placeholder="Search movies by title on TMDB..."
+            aria-label="Search movies by title"
+            [value]="tmdbService.searchQuery()"
+            (input)="onSearchInput(searchInput.value)"
+          />
+        </div>
 
-                  <div class="mt-auto d-flex align-items-center justify-content-between gap-2">
-                    <a [routerLink]="['/movie', movie._id]" class="btn btn-mv-gold btn-sm flex-grow-1">
-                      Details
-                    </a>
-                    <button
-                      type="button"
-                      class="btn btn-mv-glass btn-sm px-2"
-                      [class.mv-watchlisted-btn]="movieService.isInWatchlist(movie)"
-                      (click)="movieService.toggleWatchlist(movie)"
-                      [title]="movieService.isInWatchlist(movie) ? 'Remove from Watchlist' : 'Add to Watchlist'"
-                    >
-                      <i
-                        class="bi"
-                        [class.bi-bookmark-check-fill]="movieService.isInWatchlist(movie)"
-                        [class.bi-bookmark-plus]="!movieService.isInWatchlist(movie)"
-                      ></i>
-                    </button>
+        @if (isSearchActive()) {
+          <button
+            type="button"
+            class="btn btn-mv-glass px-3"
+            (click)="clearSearch(searchInput)"
+          >
+            <i class="bi bi-x-lg me-1" aria-hidden="true"></i>Clear Search
+          </button>
+        }
+      </form>
+
+      @if (isSearchActive()) {
+        <div class="mv-search-results mt-4 p-4 rounded-3">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <h2 class="h5 fw-bold text-white mb-0">
+              Search Results for "{{ tmdbService.searchQuery().trim() }}"
+            </h2>
+            <span class="badge bg-dark border border-secondary text-warning">
+              {{ tmdbService.searchTotalResults() }} matches
+            </span>
+          </div>
+
+          @if (tmdbService.searchError(); as sErr) {
+            <div class="alert alert-danger mb-0" role="alert">{{ sErr }}</div>
+          } @else if (tmdbService.searchLoading()) {
+            <div class="text-secondary py-3">
+              <span class="spinner-border spinner-border-sm text-warning me-2" aria-hidden="true"></span>
+              Searching TMDB catalog...
+            </div>
+          } @else if (tmdbService.searchResults().length === 0) {
+            <div class="text-center text-secondary py-4">
+              <p class="mb-3">No matching movies found for "{{ tmdbService.searchQuery().trim() }}".</p>
+              <button
+                type="button"
+                class="btn btn-sm btn-mv-gold"
+                (click)="clearSearch(searchInput)"
+              >
+                Back to All Shelves
+              </button>
+            </div>
+          } @else {
+            <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-6 g-3">
+              @for (item of tmdbService.searchResults(); track item.id) {
+                <div class="col">
+                  <div
+                    class="mv-search-card h-100 rounded-3 overflow-hidden"
+                    role="button"
+                    tabindex="0"
+                    (click)="openMovieDetails(item)"
+                    (keydown.enter)="openMovieDetails(item)"
+                  >
+                    <div class="mv-search-poster-box">
+                      <img
+                        [src]="tmdbService.getPosterUrl(item.poster_path, 'w500')"
+                        [alt]="item.title"
+                        class="w-100 h-100 object-fit-cover"
+                        loading="lazy"
+                      />
+                    </div>
+                    <div class="p-2">
+                      <div class="fw-semibold text-white small text-truncate">{{ item.title }}</div>
+                      <div class="text-secondary small">
+                        {{ item.release_date ? item.release_date.slice(0, 4) : '—' }}
+                        @if (item.vote_average > 0) {
+                          <span> • ★ {{ item.vote_average.toFixed(1) }}</span>
+                        }
+                      </div>
+                    </div>
                   </div>
                 </div>
-              </div>
+              }
             </div>
           }
         </div>
       }
     </section>
+
+    <!-- 2–13: Discovery Shelves -->
+    <app-movie-carousel
+      title="Trending Today"
+      subtitle="Daily momentum across cinema"
+      [shelfState]="tmdbService.trendingTodayState()"
+      emptyMessage="No trending movies available for today."
+    />
+
+    <app-movie-carousel
+      title="Trending This Week"
+      subtitle="Top weekly buzz"
+      [shelfState]="tmdbService.trendingWeekState()"
+      emptyMessage="No weekly trending movies available."
+    />
+
+    <app-movie-carousel
+      title="Latest Releases"
+      subtitle="Freshly released titles"
+      [shelfState]="tmdbService.latestReleasesState()"
+      emptyMessage="No latest releases found right now."
+    />
+
+    <app-movie-carousel
+      title="Now Playing in Philippine Cinemas"
+      subtitle="In theaters (PH)"
+      [shelfState]="tmdbService.nowPlayingState()"
+      emptyMessage="No Now Playing titles available for the Philippines."
+    />
+
+    <app-movie-carousel
+      title="Popular Movies"
+      subtitle="Audience favorites"
+      [shelfState]="tmdbService.popularState()"
+      emptyMessage="No popular movies available right now."
+    />
+
+    <app-movie-carousel
+      title="Top Rated Movies"
+      subtitle="Critically acclaimed picks"
+      [shelfState]="tmdbService.topRatedState()"
+      emptyMessage="No top-rated movies available right now."
+    />
+
+    <app-movie-carousel
+      title="Upcoming Movies"
+      subtitle="Coming soon to screens"
+      [shelfState]="tmdbService.upcomingState()"
+      emptyMessage="No upcoming releases scheduled."
+    />
+
+    <app-movie-carousel
+      title="Action Movies"
+      subtitle="High-octane stunts & adventure"
+      [shelfState]="actionShelf()"
+      emptyMessage="No Action movies available right now."
+    />
+
+    <app-movie-carousel
+      title="Horror Movies"
+      subtitle="Chills, scares & supernatural"
+      [shelfState]="horrorShelf()"
+      emptyMessage="No Horror movies available right now."
+    />
+
+    <app-movie-carousel
+      title="Thriller Movies"
+      subtitle="Edge-of-your-seat suspense"
+      [shelfState]="thrillerShelf()"
+      emptyMessage="No Thriller movies available right now."
+    />
+
+    <app-movie-carousel
+      title="Sci-Fi Movies"
+      subtitle="Futuristic worlds & bold ideas"
+      [shelfState]="sciFiShelf()"
+      emptyMessage="No Sci-Fi movies available right now."
+    />
+
+    <app-movie-carousel
+      title="Comedy Movies"
+      subtitle="Laughs & crowd-pleasers"
+      [shelfState]="comedyShelf()"
+      emptyMessage="No Comedy movies available right now."
+    />
   </div>
-}
 
-<!-- TRAILER PREVIEW MODAL -->
-@if (activeTrailerMovie(); as trailerMovie) {
-  <div class="mv-modal-backdrop" (click)="closeTrailer()">
-    <div class="mv-trailer-dialog" (click)="$event.stopPropagation()">
-      <div class="d-flex align-items-center justify-content-between p-3 border-bottom" style="border-color: rgba(255,255,255,0.1) !important;">
-        <div class="d-flex align-items-center gap-2">
-          <span class="mv-featured-badge">OFFICIAL TRAILER</span>
-          <h5 class="mb-0 fw-bold text-white">{{ trailerMovie.title }}</h5>
+  <!-- Official Trailer Modal -->
+  @if (trailerModalOpen()) {
+    <div
+      class="mv-modal-backdrop position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Movie trailer preview"
+      (click)="closeHeroTrailer()"
+    >
+      <div
+        class="mv-modal-card rounded-3 overflow-hidden w-100"
+        style="max-width: 840px;"
+        (click)="$event.stopPropagation()"
+      >
+        <div class="d-flex align-items-center justify-content-between px-4 py-3 border-bottom border-secondary border-opacity-25">
+          <h3 class="h6 fw-bold text-white mb-0">
+            {{ featuredMovie()?.title || 'Trailer' }} — Official Trailer
+          </h3>
+          <button
+            type="button"
+            class="btn-close btn-close-white"
+            aria-label="Close trailer modal"
+            (click)="closeHeroTrailer()"
+          ></button>
         </div>
-        <button type="button" class="btn btn-mv-glass btn-sm" (click)="closeTrailer()">
-          <i class="bi bi-x-lg"></i> Close
-        </button>
-      </div>
 
-      <div class="ratio ratio-16x9 bg-black">
-        @if (safeTrailerEmbedUrl(); as embedUrl) {
-          <iframe
-            [src]="embedUrl"
-            [title]="trailerMovie.title + ' Official Trailer'"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowfullscreen
-          ></iframe>
-        } @else {
-          <div class="d-flex flex-column align-items-center justify-content-center text-center p-4">
-            <i class="bi bi-film fs-1 mb-2" style="color: #FFC400;"></i>
-            <h6 class="text-white mb-1">Trailer currently unavailable</h6>
-            <p class="small mb-3" style="color: #A0A0A0;">No YouTube trailer URL is attached to this vault entry yet.</p>
-            <a [routerLink]="['/movie', trailerMovie._id]" (click)="closeTrailer()" class="btn btn-mv-gold btn-sm">
-              Open Movie Details
-            </a>
-          </div>
-        }
+        <div class="p-4">
+          @if (trailerLoading()) {
+            <div class="text-center py-5 text-secondary">
+              <div class="spinner-border text-warning mb-2" role="status"></div>
+              <div>Loading official trailer...</div>
+            </div>
+          } @else if (safeTrailerEmbedUrl(); as embedUrl) {
+            <div class="ratio ratio-16x9 rounded overflow-hidden bg-black mb-3">
+              <iframe
+                [src]="embedUrl"
+                title="Official Trailer"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen
+              ></iframe>
+            </div>
+            @if (trailerWatchUrl(); as watchUrl) {
+              <div class="text-end">
+                <a
+                  [href]="watchUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-sm btn-outline-warning"
+                >
+                  Open on YouTube <i class="bi bi-box-arrow-up-right ms-1" aria-hidden="true"></i>
+                </a>
+              </div>
+            }
+          } @else {
+            <div class="alert alert-secondary mb-0">
+              {{ trailerMessage() || 'No official trailer available.' }}
+            </div>
+          }
+        </div>
       </div>
     </div>
-  </div>
-}
+  }
+</div>

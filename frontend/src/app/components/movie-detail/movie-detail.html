@@ -1,196 +1,213 @@
-<div class="movie-detail-page">
+<div class="container py-4 text-light">
+  <a routerLink="/browse" class="btn btn-outline-secondary btn-sm mb-4">
+    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i> Back to Browse
+  </a>
+
   @if (loading()) {
-    <div class="container py-5 text-center detail-loader">
-      <div class="spinner-border text-warning" role="status">
-        <span class="visually-hidden">Loading movie details...</span>
-      </div>
-      <p class="text-secondary mt-3 mb-0">Loading feature presentation...</p>
+    <div class="text-center py-5">
+      <div class="spinner-border text-warning" role="status"></div>
     </div>
-  } @else if (!movie()) {
-    <div class="container py-5 text-center detail-loader">
-      <div class="empty-detail-card p-5 rounded-4 mx-auto">
-        <h3 class="fw-bold text-white mb-2">Title Not Found in Vault</h3>
-        <p class="text-secondary mb-4">This movie may have been removed or the link is invalid.</p>
-        <a routerLink="/browse" class="btn btn-warning fw-semibold px-4">Back to Browse</a>
-      </div>
-    </div>
-  } @else {
-    @let item = movie()!;
-
-    <!-- Cinematic Backdrop Hero -->
-    <section class="detail-hero position-relative">
-      <div
-        class="detail-backdrop"
-        [style.backgroundImage]="'url(' + (item.posterUrl || 'https://placehold.co/1280x720/20242A/FFC400?text=Movie+Vault') + ')'"
-      ></div>
-      <div class="detail-gradient-overlay"></div>
-
-      <div class="container position-relative z-2 pt-5 pb-4">
-        <a routerLink="/browse" class="btn btn-sm btn-outline-light rounded-pill px-3 mb-4 back-pill">
-          ← Back to Browse
-        </a>
-
-        <div class="row g-4 align-items-end">
-          <!-- Poster Card -->
-          <div class="col-12 col-sm-5 col-md-4 col-lg-3">
-            <div class="detail-poster-card rounded-4 overflow-hidden shadow-lg">
-              <img
-                [src]="item.posterUrl || 'https://placehold.co/400x600/20242A/FFC400?text=No+Poster'"
-                [alt]="item.title"
-                class="w-100 h-100 object-fit-cover"
-              />
-            </div>
-          </div>
-
-          <!-- Metadata & Actions -->
-          <div class="col-12 col-sm-7 col-md-8 col-lg-9">
-            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-              @if (item.category) {
-                <span class="badge bg-warning text-dark fw-bold px-2 py-1">{{ item.category }}</span>
-              }
-              @if (item.status) {
-                <span class="badge status-badge px-2 py-1">{{ item.status }}</span>
-              }
-              <span class="badge rating-badge px-2 py-1">★ {{ item.rating }}/10</span>
-              @if (releaseYear()) {
-                <span class="text-light-emphasis small fw-semibold">{{ releaseYear() }}</span>
-              }
-              @if (formattedDuration()) {
-                <span class="text-secondary small">• {{ formattedDuration() }}</span>
+  } @else if (errorMessage(); as err) {
+    <div class="alert alert-danger" role="alert">{{ err }}</div>
+  } @else if (isTmdbMode() && tmdbDetails(); as item) {
+    <div class="card bg-dark text-light border-secondary shadow">
+      <div class="row g-0">
+        <div class="col-md-4">
+          <img
+            [src]="getPoster(item.poster_path)"
+            [alt]="item.title"
+            class="img-fluid rounded-start w-100 h-100 object-fit-cover"
+          />
+        </div>
+        <div class="col-md-8">
+          <div class="card-body p-4 d-flex flex-column h-100">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-2">
+              <div>
+                <span class="badge bg-warning text-dark mb-2">TMDB Discovery</span>
+                <h1 class="h2 fw-bold mb-0">{{ item.title }}</h1>
+              </div>
+              @if (item.vote_average > 0) {
+                <span class="badge bg-warning text-dark fs-6">
+                  <i class="bi bi-star-fill me-1" aria-hidden="true"></i>{{ item.vote_average.toFixed(1) }}/10
+                </span>
               }
             </div>
 
-            <h1 class="detail-title fw-bold text-white mb-3">{{ item.title }}</h1>
+            <p class="text-secondary mb-3">
+              @if (item.release_date) {
+                <span>{{ item.release_date }}</span>
+              }
+              @if (item.runtime) {
+                <span> • {{ item.runtime }} min</span>
+              }
+              @if (item.genres.length) {
+                <span> • {{ item.genres[0].name }}</span>
+              }
+            </p>
 
-            <!-- Genre Pills -->
-            @if (item.genre?.length) {
+            @if (item.genres.length) {
               <div class="d-flex flex-wrap gap-2 mb-3">
-                @for (g of item.genre; track g) {
-                  <span class="genre-chip rounded-pill px-3 py-1 small">{{ g }}</span>
+                @for (g of item.genres; track g.id) {
+                  <span class="badge bg-secondary bg-opacity-50 text-light">{{ g.name }}</span>
                 }
               </div>
             }
 
-            <p class="detail-synopsis text-light mb-4">
-              {{ item.description || item.synopsis || 'No synopsis available for this title.' }}
+            <h2 class="h6 text-uppercase text-secondary fw-bold">Overview</h2>
+            <p class="mb-3">{{ item.overview || 'No overview available.' }}</p>
+
+            @if (item.credits?.cast?.length) {
+              <h2 class="h6 text-uppercase text-secondary fw-bold">Top Cast</h2>
+              <p class="text-light small mb-3">
+                @for (member of item.credits!.cast.slice(0, 8); track member.id; let last = $last) {
+                  <span>{{ member.name }}@if (member.character) { <span class="text-secondary"> ({{ member.character }})</span> }@if (!last) { , }</span>
+                }
+              </p>
+            }
+
+            <div class="mb-3 p-3 rounded bg-black bg-opacity-40 border border-secondary border-opacity-25">
+              <div class="small fw-bold text-warning mb-1">
+                <i class="bi bi-tv me-1" aria-hidden="true"></i>Where to Watch (Philippines)
+              </div>
+              @if (hasAnyPhProvider() && phProviders(); as providers) {
+                @if (providers.flatrate?.length) {
+                  <div class="small text-light">
+                    Stream: {{ providers.flatrate!.slice(0, 5).map(p => p.provider_name).join(', ') }}
+                  </div>
+                }
+                @if (providers.rent?.length) {
+                  <div class="small text-secondary">
+                    Rent: {{ providers.rent!.slice(0, 5).map(p => p.provider_name).join(', ') }}
+                  </div>
+                }
+                @if (providers.buy?.length) {
+                  <div class="small text-secondary">
+                    Buy: {{ providers.buy!.slice(0, 5).map(p => p.provider_name).join(', ') }}
+                  </div>
+                }
+                @if (providers.link) {
+                  <a
+                    [href]="providers.link"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="small text-warning d-inline-block mt-1"
+                  >
+                    View provider availability on TMDB
+                  </a>
+                }
+              } @else {
+                <div class="small text-secondary">
+                  Philippine streaming, rental, or purchase provider information is currently unavailable for this title.
+                </div>
+              }
+            </div>
+
+            @if (safeEmbedUrl(); as embed) {
+              <div class="ratio ratio-16x9 rounded overflow-hidden bg-black mb-3">
+                <iframe
+                  [src]="embed"
+                  [title]="item.title + ' Trailer'"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowfullscreen
+                ></iframe>
+              </div>
+            } @else if (watchUrl()) {
+              <div class="mb-3">
+                <a
+                  [href]="watchUrl()"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-sm btn-outline-warning"
+                >
+                  Watch Official Trailer <i class="bi bi-box-arrow-up-right ms-1" aria-hidden="true"></i>
+                </a>
+              </div>
+            } @else {
+              <div class="small text-secondary mb-3">
+                No official trailer is currently listed on TMDB for this title.
+              </div>
+            }
+
+            @if (vaultActionFeedback(); as fb) {
+              <div class="alert alert-info py-2 small mb-3">{{ fb }}</div>
+            }
+
+            <div class="mt-auto d-flex flex-wrap gap-2">
+              <button
+                type="button"
+                class="btn btn-warning fw-semibold"
+                [disabled]="savingToVault() || alreadyInVault()"
+                (click)="saveTmdbMovieToVault()"
+              >
+                <i class="bi bi-bookmark-plus me-1" aria-hidden="true"></i>
+                {{ alreadyInVault() ? 'Saved in Vault' : (savingToVault() ? 'Saving...' : 'Save to Vault') }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  } @else if (vaultMovie(); as movie) {
+    <div class="card bg-dark text-light border-secondary shadow">
+      <div class="row g-0">
+        <div class="col-md-4">
+          <img
+            [src]="getPoster(movie.posterUrl || null)"
+            [alt]="movie.title"
+            class="img-fluid rounded-start w-100 h-100 object-fit-cover"
+          />
+        </div>
+        <div class="col-md-8">
+          <div class="card-body p-4 d-flex flex-column h-100">
+            <div class="d-flex justify-content-between align-items-start gap-3 mb-2">
+              <h1 class="h2 fw-bold mb-0">{{ movie.title }}</h1>
+              <span class="badge bg-warning text-dark fs-6">
+                <i class="bi bi-star-fill me-1" aria-hidden="true"></i>{{ movie.rating }}/10
+              </span>
+            </div>
+
+            <p class="text-secondary mb-3">
+              @if (movie.director) {
+                Directed by <strong class="text-light">{{ movie.director }}</strong> •
+              }
+              {{ movie.releaseYear || movie.releaseDate }} • {{ movie.genre }}
             </p>
 
-            <!-- Action Bar -->
-            <div class="d-flex flex-wrap gap-2">
-              @if (trailerEmbedUrl()) {
-                <button type="button" class="btn btn-warning fw-bold px-4 py-2" (click)="openTrailer()">
-                  ▶ Watch Trailer
-                </button>
-              }
-
-              <button
-                type="button"
-                class="btn px-4 py-2 fw-semibold"
-                [class.btn-warning]="inWatchlist()"
-                [class.btn-outline-light]="!inWatchlist()"
-                (click)="toggleWatchlist()"
+            <div class="mb-3">
+              <span
+                class="badge px-3 py-2"
+                [class.bg-success]="movie.watched"
+                [class.bg-secondary]="!movie.watched"
               >
-                {{ inWatchlist() ? '✓ In Watchlist' : '+ Add to Watchlist' }}
-              </button>
+                {{ movie.watched ? 'Watched' : 'Unwatched' }}
+              </span>
+            </div>
 
+            <h2 class="h6 text-uppercase text-secondary fw-bold">Synopsis / Notes</h2>
+            <p class="mb-4">{{ movie.synopsis || movie.description || 'No synopsis recorded.' }}</p>
+
+            <div class="mt-auto d-flex flex-wrap gap-2">
               <button
-                type="button"
-                class="btn px-3 py-2 fw-semibold"
-                [class.btn-success]="item.watched"
-                [class.btn-outline-secondary]="!item.watched"
-                (click)="toggleWatched()"
-              >
-                {{ item.watched ? '✓ Watched' : 'Mark as Watched' }}
-              </button>
-
+              type="button"
+              class="btn btn-outline-light"
+              (click)="toggleVaultWatchlist(movie)"
+>
+  {{ (movie._id && movieService.isInWatchlist(movie._id)) ? '✓ In Watchlist' : '+ Watchlist' }}
+</button>
               <a
                 [routerLink]="['/manage']"
-                [queryParams]="{ edit: item._id }"
-                class="btn btn-dark border-secondary px-3 py-2 fw-semibold"
+                [queryParams]="{ edit: movie._id }"
+                class="btn btn-warning fw-semibold"
               >
-                Edit in Vault
+                <i class="bi bi-pencil-square me-1" aria-hidden="true"></i> Edit Movie
               </a>
-
-              <button
-                type="button"
-                class="btn btn-outline-danger px-3 py-2 fw-semibold"
-                (click)="deleteMovie()"
-              >
-                Remove
+              <button type="button" (click)="deleteVaultMovie()" class="btn btn-outline-danger">
+                <i class="bi bi-trash me-1" aria-hidden="true"></i> Delete
               </button>
             </div>
           </div>
         </div>
       </div>
-    </section>
-
-    <!-- Credits & Details Panel -->
-    <section class="container py-4 pb-5">
-      <div class="row g-4">
-        <div class="col-12 col-lg-8">
-          <div class="vault-panel p-4 rounded-4 h-100">
-            <h5 class="text-warning fw-bold mb-3">Cast & Credits</h5>
-            <div class="mb-3">
-              <span class="text-secondary small text-uppercase d-block mb-1">Director</span>
-              <span class="text-white fw-semibold fs-6">{{ item.director || 'Unknown' }}</span>
-            </div>
-
-            <div>
-              <span class="text-secondary small text-uppercase d-block mb-2">Starring Cast</span>
-              @if (item.cast?.length) {
-                <div class="d-flex flex-wrap gap-2">
-                  @for (actor of item.cast; track actor) {
-                    <span class="cast-chip px-3 py-1 rounded-3 small">{{ actor }}</span>
-                  }
-                </div>
-              } @else {
-                <span class="text-secondary small">No cast listed.</span>
-              }
-            </div>
-          </div>
-        </div>
-
-        <div class="col-12 col-lg-4">
-          <div class="vault-panel p-4 rounded-4 h-100">
-            <h5 class="text-warning fw-bold mb-3">Vault Metadata</h5>
-            <ul class="list-unstyled mb-0 d-flex flex-column gap-2 small">
-              <li class="d-flex justify-content-between border-bottom border-secondary-subtle pb-2">
-                <span class="text-secondary">Release Date</span>
-                <span class="text-white fw-semibold">{{ item.releaseDate | date:'mediumDate' }}</span>
-              </li>
-              <li class="d-flex justify-content-between border-bottom border-secondary-subtle pb-2">
-                <span class="text-secondary">Runtime</span>
-                <span class="text-white fw-semibold">{{ item.duration }} mins</span>
-              </li>
-              <li class="d-flex justify-content-between border-bottom border-secondary-subtle pb-2">
-                <span class="text-secondary">Vault Shelf</span>
-                <span class="text-white fw-semibold">{{ item.category || 'Featured' }}</span>
-              </li>
-              <li class="d-flex justify-content-between">
-                <span class="text-secondary">Viewing Status</span>
-                <span [class.text-success]="item.watched" [class.text-warning]="!item.watched" class="fw-semibold">
-                  {{ item.watched ? 'Watched' : 'Unwatched' }}
-                </span>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Trailer Modal -->
-    @if (showTrailer() && trailerEmbedUrl()) {
-      <div class="mv-modal-backdrop" (click)="closeTrailer()">
-        <div class="mv-trailer-dialog" (click)="$event.stopPropagation()">
-          <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom border-secondary">
-            <span class="fw-bold text-warning">{{ item.title }} — Trailer</span>
-            <button type="button" class="btn btn-sm btn-outline-light" (click)="closeTrailer()">✕</button>
-          </div>
-          <div class="ratio ratio-16x9 bg-black">
-            <iframe [src]="trailerEmbedUrl()" title="Movie Trailer" allowfullscreen></iframe>
-          </div>
-        </div>
-      </div>
-    }
+    </div>
   }
 </div>

@@ -1,127 +1,184 @@
-import { Component, OnInit, inject, signal, computed } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Movie, TmdbCountryWatchProviders, TmdbMovieDetails } from '../../models/movie.model';
 import { MovieService } from '../../services/movie.service';
-import { Movie } from '../../models/movie.model';
+import { TmdbService } from '../../services/tmdb.service';
+
+const TMDB_ROUTE_PATTERN = /^tmdb-([1-9]\d*)$/;
+const YOUTUBE_KEY_PATTERN = /^[A-Za-z0-9_-]{6,32}$/;
 
 @Component({
   selector: 'app-movie-detail',
   standalone: true,
   imports: [CommonModule, RouterLink],
   templateUrl: './movie-detail.html',
-  styleUrl: './movie-detail.css'
+  styleUrl: './movie-detail.css',
 })
 export class MovieDetailComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private sanitizer = inject(DomSanitizer);
   movieService = inject(MovieService);
+  private tmdbService = inject(TmdbService);
 
-  movie = signal<Movie | null>(null);
-  loading = signal(true);
-  inWatchlist = signal(false);
-  showTrailer = signal(false);
+  isTmdbMode = signal<boolean>(false);
+  vaultMovie = signal<Movie | null>(null);
+  tmdbDetails = signal<TmdbMovieDetails | null>(null);
+  loading = signal<boolean>(false);
+  errorMessage = signal<string | null>(null);
 
-  private readonly WATCHLIST_KEY = 'movie_vault_watchlist';
+  savingToVault = signal<boolean>(false);
+  vaultActionFeedback = signal<string | null>(null);
 
-  formattedDuration = computed(() => {
-    const mins = this.movie()?.duration;
-    if (!mins) return null;
-    const h = Math.floor(mins / 60);
-    const m = mins % 60;
-    return h > 0 ? `${h}h ${m}m` : `${m}m`;
+  readonly validTrailerKey = computed<string | null>(() => {
+    const key = (this.tmdbService.extractTrailerKey(this.tmdbDetails()) || '').trim();
+    return YOUTUBE_KEY_PATTERN.test(key) ? key : null;
   });
 
-  releaseYear = computed(() => {
-    const raw = this.movie()?.releaseDate;
-    return raw ? new Date(raw).getFullYear() : '';
+  readonly safeEmbedUrl = computed<SafeResourceUrl | null>(() => {
+    const key = this.validTrailerKey();
+    if (!key) return null;
+    return this.sanitizer.bypassSecurityTrustResourceUrl(
+      `https://www.youtube.com/embed/${key}?rel=0`
+    );
   });
 
-  trailerEmbedUrl = computed<SafeResourceUrl | null>(() => {
-    const m = this.movie() as (Movie & { trailerUrl?: string }) | null;
-    const rawUrl = m?.trailerUrl;
-    if (!rawUrl) return null;
+  readonly watchUrl = computed<string>(() => {
+    if (this.isTmdbMode()) {
+      const key = this.validTrailerKey();
+      return key ? `https://www.youtube.com/watch?v=${key}` : '';
+    }
+    const m = this.vaultMovie();
+    return m?.trailerUrl || m?.trailer || '';
+  });
 
-    const ytMatch = rawUrl.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([^&?/]+)/);
-    const embed = ytMatch ? `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1` : rawUrl;
-    return this.sanitizer.bypassSecurityTrustResourceUrl(embed);
+  readonly phProviders = computed<TmdbCountryWatchProviders | null>(() => {
+    return this.tmdbService.extractWatchProviders(this.tmdbDetails(), 'PH');
+  });
+
+  readonly hasAnyPhProvider = computed<boolean>(() => {
+    const p = this.phProviders();
+    if (!p) return false;
+    return Boolean(
+      p.flatrate?.length ||
+        p.rent?.length ||
+        p.buy?.length ||
+        p.ads?.length ||
+        p.free?.length ||
+        p.link
+    );
+  });
+
+  // Duplicate check strictly uses tmdbId so distinct movies sharing a title are not blocked
+  readonly alreadyInVault = computed<boolean>(() => {
+    const tmdb = this.tmdbDetails();
+    if (!tmdb) return false;
+    return this.movieService.movies().some((m) => m.tmdbId === tmdb.id);
   });
 
   ngOnInit(): void {
-    const id = this.route.snapshot.paramMap.get('id');
-    if (id) {
-      this.movieService.getMovieById(id).subscribe({
-        next: (res) => {
-          const data = 'data' in res ? res.data : res;
-          this.movie.set(data);
-          this.syncWatchlistState(data?._id);
-          this.loading.set(false);
-        },
-        error: () => {
-          this.loading.set(false);
-        }
-      });
-    } else {
-      this.loading.set(false);
+    this.movieService.loadMovies();
+    const rawId = String(this.route.snapshot.paramMap.get('id') || '').trim();
+    if (!rawId) {
+      this.errorMessage.set('Missing movie identifier.');
+      return;
     }
-  }
 
-  private getStoredWatchlist(): string[] {
-    try {
-      return JSON.parse(localStorage.getItem(this.WATCHLIST_KEY) || '[]');
-    } catch {
-      return [];
-    }
-  }
-
-  private syncWatchlistState(id?: string): void {
-    if (!id) return;
-    this.inWatchlist.set(this.getStoredWatchlist().includes(id));
-  }
-
-  toggleWatchlist(): void {
-    const current = this.movie();
-    if (!current?._id) return;
-
-    const list = this.getStoredWatchlist();
-    const exists = list.includes(current._id);
-    const updated = exists ? list.filter((item) => item !== current._id) : [...list, current._id];
-
-    localStorage.setItem(this.WATCHLIST_KEY, JSON.stringify(updated));
-    this.inWatchlist.set(!exists);
-  }
-
-  toggleWatched(): void {
-    const current = this.movie();
-    if (!current?._id) return;
-
-    const nextWatched = !current.watched;
-    this.movieService.updateMovie(current._id, { watched: nextWatched }).subscribe({
-      next: () => {
-        this.movie.set({ ...current, watched: nextWatched });
+    if (rawId.startsWith('tmdb-')) {
+      const match = TMDB_ROUTE_PATTERN.exec(rawId);
+      if (!match) {
+        this.isTmdbMode.set(true);
+        this.errorMessage.set('Invalid TMDB movie identifier.');
+        return;
       }
+      this.loadTmdbItem(Number(match[1]));
+      return;
+    }
+
+    this.loadVaultItem(rawId);
+  }
+
+  private loadTmdbItem(tmdbId: number): void {
+    this.isTmdbMode.set(true);
+    this.loading.set(true);
+    this.errorMessage.set(null);
+
+    this.tmdbService.getMovieDetails(tmdbId).subscribe({
+      next: (details) => {
+        this.tmdbDetails.set(details);
+        this.loading.set(false);
+      },
+      error: (err: Error) => {
+        this.errorMessage.set(err.message || 'Unable to load TMDB movie details.');
+        this.loading.set(false);
+      },
     });
   }
 
-  openTrailer(): void {
-    if (this.trailerEmbedUrl()) {
-      this.showTrailer.set(true);
-    }
+  private loadVaultItem(id: string): void {
+    this.isTmdbMode.set(false);
+    this.loading.set(true);
+    this.errorMessage.set(null);
+
+    this.movieService.getMovieById(id).subscribe({
+      next: (res) => {
+        const movie = res && 'data' in res ? res.data : (res as Movie);
+        this.vaultMovie.set(movie || null);
+        if (!movie) {
+          this.errorMessage.set('Movie not found in the vault.');
+        }
+        this.loading.set(false);
+      },
+      error: () => {
+        this.errorMessage.set('Movie not found in the vault.');
+        this.loading.set(false);
+      },
+    });
   }
 
-  closeTrailer(): void {
-    this.showTrailer.set(false);
+  saveTmdbMovieToVault(): void {
+    const details = this.tmdbDetails();
+    if (!details || this.savingToVault() || this.alreadyInVault()) return;
+
+    this.savingToVault.set(true);
+    this.vaultActionFeedback.set(null);
+
+    const mapped = this.tmdbService.mapToVaultMovie(details, 'Trending');
+    this.movieService.addMovie(mapped).subscribe({
+      next: () => {
+        this.savingToVault.set(false);
+        this.vaultActionFeedback.set(`"${details.title}" was saved to your Movie Vault.`);
+        this.movieService.loadMovies();
+      },
+      error: () => {
+        this.savingToVault.set(false);
+        this.vaultActionFeedback.set('Could not save this movie to the vault.');
+      },
+    });
   }
 
-  deleteMovie(): void {
-    const current = this.movie();
-    if (!current?._id) return;
+  toggleVaultWatchlist(movie: Movie): void {
+    this.movieService.toggleWatchlist(movie);
+  }
 
-    if (confirm(`Remove "${current.title}" from your vault?`)) {
-      this.movieService.deleteMovie(current._id).subscribe(() => {
+  deleteVaultMovie(): void {
+    const movie = this.vaultMovie();
+    if (!movie?._id) return;
+
+    this.movieService.deleteMovie(movie._id).subscribe({
+      next: () => {
+        this.movieService.loadMovies();
         this.router.navigate(['/browse']);
-      });
-    }
+      },
+      error: () => {
+        this.errorMessage.set('Failed to delete movie from the vault.');
+      },
+    });
+  }
+
+  getPoster(path: string | null | undefined): string {
+    return this.tmdbService.getPosterUrl(path, 'w500');
   }
 }

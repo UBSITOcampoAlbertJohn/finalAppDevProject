@@ -1,91 +1,87 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, inject, signal, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import { ApiResponse, Movie } from '../models/movie.model';
+import { Observable, tap } from 'rxjs';
+import { Movie, MovieCategory, MovieStatus } from '../models/movie.model';
 
-const WATCHLIST_STORAGE_KEY = 'movie_vault_watchlist_ids';
+export type { Movie, MovieCategory, MovieStatus };
+
+export interface ApiResponse<T> {
+  success?: boolean;
+  message?: string;
+  data?: T;
+}
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class MovieService {
   private http = inject(HttpClient);
   private apiUrl = 'http://localhost:4200/api/movies';
 
   movies = signal<Movie[]>([]);
-  loading = signal<boolean>(false);
+  watchlistIds = signal<string[]>([]);
   searchTerm = signal<string>('');
-  watchlistIds = signal<string[]>(this.readStoredWatchlist());
+  loading = signal<boolean>(false);
+  error = signal<string | null>(null);
 
-  watchlistMovies = computed(() => {
-    const ids = new Set(this.watchlistIds());
-    return this.movies().filter((m) => (m._id && ids.has(m._id)) || !!m.watched);
-  });
+  savedMovieIds = computed(() => this.watchlistIds());
 
-  loadMovies(): void {
+  fetchMovies(): void {
     this.loading.set(true);
-    this.http.get<ApiResponse<Movie[]> | Movie[]>(this.apiUrl).subscribe({
+    this.error.set(null);
+
+    this.http.get<Movie[] | ApiResponse<Movie[]>>(this.apiUrl).subscribe({
       next: (res) => {
-        const list = Array.isArray(res) ? res : res.data || [];
+        const list = Array.isArray(res) ? res : res.data ?? [];
         this.movies.set(list);
         this.loading.set(false);
       },
-      error: (err) => {
-        console.error('Failed to load movies:', err);
+      error: () => {
+        this.error.set('Failed to load movies.');
         this.loading.set(false);
-      }
+      },
     });
   }
 
-  getMovieById(id: string): Observable<ApiResponse<Movie> | Movie> {
-    return this.http.get<ApiResponse<Movie> | Movie>(`${this.apiUrl}/${id}`);
+  loadMovies(): void {
+    this.fetchMovies();
   }
 
-  addMovie(movie: Partial<Movie>): Observable<ApiResponse<Movie> | Movie> {
-    return this.http.post<ApiResponse<Movie> | Movie>(this.apiUrl, movie);
+  getMovieById(id: string): Observable<Movie | ApiResponse<Movie>> {
+    return this.http.get<Movie | ApiResponse<Movie>>(`${this.apiUrl}/${id}`);
   }
 
-  updateMovie(id: string, movie: Partial<Movie>): Observable<ApiResponse<Movie> | Movie> {
-    return this.http.put<ApiResponse<Movie> | Movie>(`${this.apiUrl}/${id}`, movie);
+  addMovie(movie: Movie): Observable<Movie | ApiResponse<Movie>> {
+    return this.http.post<Movie | ApiResponse<Movie>>(this.apiUrl, movie).pipe(
+      tap(() => this.fetchMovies())
+    );
+  }
+
+  updateMovie(id: string, changes: Partial<Movie>): Observable<Movie | ApiResponse<Movie>> {
+    return this.http.put<Movie | ApiResponse<Movie>>(`${this.apiUrl}/${id}`, changes).pipe(
+      tap(() => this.fetchMovies())
+    );
   }
 
   deleteMovie(id: string): Observable<unknown> {
-    return this.http.delete(`${this.apiUrl}/${id}`);
+    return this.http.delete(`${this.apiUrl}/${id}`).pipe(
+      tap(() => {
+        this.movies.update((list) => list.filter((m) => m._id !== id));
+        this.watchlistIds.update((ids) => ids.filter((savedId) => savedId !== id));
+      })
+    );
   }
 
-  isInWatchlist(movie: Movie): boolean {
-    if (movie._id && this.watchlistIds().includes(movie._id)) {
-      return true;
-    }
-    return !!movie.watched;
+  isInWatchlist(movieId: string): boolean {
+    return this.watchlistIds().includes(movieId);
   }
 
   toggleWatchlist(movie: Movie): void {
     const id = movie._id;
     if (!id) return;
 
-    const current = this.watchlistIds();
-    const exists = current.includes(id);
-    const updated = exists ? current.filter((item) => item !== id) : [...current, id];
-
-    this.watchlistIds.set(updated);
-    this.saveStoredWatchlist(updated);
-  }
-
-  private readStoredWatchlist(): string[] {
-    try {
-      const raw = localStorage.getItem(WATCHLIST_STORAGE_KEY);
-      return raw ? (JSON.parse(raw) as string[]) : [];
-    } catch {
-      return [];
-    }
-  }
-
-  private saveStoredWatchlist(ids: string[]): void {
-    try {
-      localStorage.setItem(WATCHLIST_STORAGE_KEY, JSON.stringify(ids));
-    } catch {
-      // Ignore storage quota errors
-    }
+    this.watchlistIds.update((ids) =>
+      ids.includes(id) ? ids.filter((savedId) => savedId !== id) : [...ids, id]
+    );
   }
 }

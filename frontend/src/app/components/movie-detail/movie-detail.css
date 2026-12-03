@@ -1,115 +1,100 @@
-.movie-detail-page {
-  background-color: #08090D;
-  min-height: 100vh;
-  color: #f8f9fa;
+.movie-detail-container {
+  min-height: calc(100vh - 70px);
+  background:
+    radial-gradient(circle at top right, rgba(255, 196, 0, 0.08), transparent 45%),
+    #08090d;
+  color: #ffffff;
+  padding: 2rem 0 4rem;
 }
 
-.detail-loader {
-  padding-top: 8rem !important;
-}
-
-.empty-detail-card {
-  max-width: 480px;
-  background-color: #20242A;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.detail-hero {
-  padding-top: 4.5rem;
+.movie-backdrop-banner {
+  position: relative;
+  border-radius: 16px;
   overflow: hidden;
-}
-
-.detail-backdrop {
-  position: absolute;
-  inset: 0;
-  background-size: cover;
-  background-position: center 20%;
-  filter: blur(18px) brightness(0.45);
-  transform: scale(1.08);
-  z-index: 0;
-}
-
-.detail-gradient-overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(8, 9, 13, 0.55) 0%,
-    rgba(8, 9, 13, 0.85) 65%,
-    #08090D 100%
-  );
-  z-index: 1;
-}
-
-.back-pill {
-  background-color: rgba(8, 9, 13, 0.65);
-  backdrop-filter: blur(6px);
-}
-
-.detail-poster-card {
-  aspect-ratio: 2 / 3;
-  background-color: #20242A;
-  border: 1px solid rgba(255, 196, 0, 0.35);
-}
-
-.detail-title {
-  font-size: clamp(2rem, 4vw, 3.25rem);
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-}
-
-.detail-synopsis {
-  max-width: 720px;
-  font-size: 1.02rem;
-  line-height: 1.6;
-}
-
-.status-badge {
-  background-color: rgba(255, 255, 255, 0.12);
-  color: #e2e8f0;
-}
-
-.rating-badge {
-  background-color: rgba(255, 196, 0, 0.18);
-  color: #FFC400;
-  border: 1px solid rgba(255, 196, 0, 0.4);
-}
-
-.genre-chip {
-  background-color: #20242A;
-  color: #FFC400;
-  border: 1px solid rgba(255, 196, 0, 0.3);
-}
-
-.vault-panel {
-  background-color: #20242A;
+  background: linear-gradient(135deg, #20242a 0%, #08090d 100%);
   border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
 }
 
-.cast-chip {
-  background-color: #08090D;
-  color: #e2e8f0;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+.movie-poster-card {
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #20242a;
+}
+
+.movie-poster-card img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+}
+
+.genre-badge {
+  background: rgba(255, 196, 0, 0.14);
+  color: #ffc400;
+  border: 1px solid rgba(255, 196, 0, 0.35);
+  font-weight: 500;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+}
+
+.action-buttons {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
 }
 
 .mv-modal-backdrop {
   position: fixed;
   inset: 0;
-  background-color: rgba(8, 9, 13, 0.88);
-  backdrop-filter: blur(8px);
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;
+  z-index: 1050;
   padding: 1rem;
-  z-index: 1060;
 }
 
-.mv-trailer-dialog {
+.mv-modal-dialog {
   width: 100%;
-  max-width: 920px;
-  background-color: #20242A;
-  border: 1px solid rgba(255, 196, 0, 0.35);
+  max-width: 860px;
+  background: #20242a;
+  border: 1px solid rgba(255, 196, 0, 0.3);
   border-radius: 12px;
   overflow: hidden;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+}
+
+.mv-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1.25rem;
+  background: #171a20;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.mv-modal-title {
+  margin: 0;
+  color: #ffc400;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.mv-modal-body {
+  padding: 0;
+  background: #08090d;
+}
+
+.mv-modal-body iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
 }

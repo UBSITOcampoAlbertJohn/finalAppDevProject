@@ -3,6 +3,10 @@ const router = express.Router();
 
 const {
   getTrendingMovies,
+  getTrendingDayMovies,
+  getTrendingWeekMovies,
+  getLatestReleasesMovies,
+  discoverMoviesByGenre,
   getNowPlayingMovies,
   getPopularMovies,
   getTopRatedMovies,
@@ -12,6 +16,10 @@ const {
 } = require('../controllers/tmdbController');
 
 router.get('/trending', getTrendingMovies);
+router.get('/trending/day', getTrendingDayMovies);
+router.get('/trending/week', getTrendingWeekMovies);
+router.get('/latest-releases', getLatestReleasesMovies);
+router.get('/discover/genre', discoverMoviesByGenre);
 router.get('/now-playing', getNowPlayingMovies);
 router.get('/popular', getPopularMovies);
 router.get('/top-rated', getTopRatedMovies);
