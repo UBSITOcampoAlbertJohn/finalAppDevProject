@@ -69,6 +69,10 @@ const movieSchema = new mongoose.Schema(
       enum: ['Published', 'Draft'],
       default: 'Published',
     },
+    watched: {
+      type: Boolean,
+      default: false,
+    },
   },
   {
     timestamps: true,
