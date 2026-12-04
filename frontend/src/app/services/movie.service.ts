@@ -1,6 +1,7 @@
 import { Injectable, inject, signal, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
+import { environment } from '../../environments/environment';
 import { Movie, MovieCategory, MovieStatus } from '../models/movie.model';
 
 export type { Movie, MovieCategory, MovieStatus };
@@ -16,7 +17,7 @@ export interface ApiResponse<T> {
 })
 export class MovieService {
   private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:4200/api/movies';
+  private apiUrl = `${environment.apiBaseUrl}/api/movies`;
 
   movies = signal<Movie[]>([]);
   watchlistIds = signal<string[]>([]);

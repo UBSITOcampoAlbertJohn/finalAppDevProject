@@ -14,6 +14,7 @@ import {
   tap,
   throwError,
 } from 'rxjs';
+import { environment } from '../../environments/environment';
 import {
   Movie,
   TmdbCountryWatchProviders,
@@ -88,7 +89,7 @@ function createEmptyShelf(): TmdbShelfState {
 })
 export class TmdbService {
   private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:4200/api/tmdb';
+  private apiUrl = `${environment.apiBaseUrl}/api/tmdb`;
   private cacheTtlMs = 3 * 60 * 1000;
   private pagedCache = new Map<string, CacheEntry<TmdbPagedResponse>>();
   private detailsCache = new Map<string, CacheEntry<TmdbMovieDetails>>();
@@ -820,4 +821,4 @@ export class TmdbService {
       expiresAt: Date.now() + this.cacheTtlMs,
     });
   }
-}   
+}
